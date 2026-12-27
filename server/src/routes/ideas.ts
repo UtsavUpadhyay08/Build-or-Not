@@ -13,7 +13,7 @@ import type { Store } from "../store/store.js";
 import { PRODUCT_CONTEXT_MAX, PRODUCT_CONTEXT_MIN, publicIdea, type IdeaFullState, type IdeaRecord } from "../types.js";
 import { existingEmitter, type ProgressEvent } from "../panel/runPanel.js";
 import { isRunning, prepareRun, startPanel } from "../panel/service.js";
-import { hasUsableProvider, panelProviders, primaryProvider, privateCouncil, providerHealth, providerKey } from "../llm/registry.js";
+import { hasUsableProvider, panelProviders, primaryProvider, privateCouncil, providerKey } from "../llm/registry.js";
 import { callStructured } from "../llm/structured.js";
 import { DRAFT_FEATURE_SYSTEM, DRAFT_SCHEMA, DRAFT_SYSTEM, draftZ } from "../panel/draft.js";
 import { buildImproveUser, IMPROVE_SCHEMA, IMPROVE_SYSTEM, improveZ, settlePlan } from "../panel/improve.js";
@@ -207,7 +207,6 @@ export function ideasRouter(store: Store): Router {
         }
       } else {
         if (!MOCK_MODE && !hasUsableProvider()) {
-          const problems = providerHealth().filter((h) => h.status !== "ok").map((h) => h.message);
           return res.status(503).json({ error: `Free runs aren’t working right now. You can use your own key instead.` });
         }
         const usable = new Set<string>(panelProviders().map(providerKey));
@@ -251,6 +250,8 @@ export function ideasRouter(store: Store): Router {
         res.status(201).json({ id: idea.id, mock: idea.mock, totalPersonas: PERSONAS.length, sendPlan: prepared.plan, ownerToken, quota: await quotaStatus(store, req) });
       } catch (err) {
         await release();
+        // No `cause`: the original error may contain the visitor's API key.
+        // eslint-disable-next-line preserve-caught-error
         throw new Error(redactSecrets(err instanceof Error ? err.message : String(err), ownKeys.map((k) => k.apiKey)));
       }
     }),
