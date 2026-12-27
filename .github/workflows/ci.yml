@@ -20,6 +20,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Lint
+        run: npm run lint
       - name: Typecheck + build (server and client)
         run: npm run build
       - name: Unit + MongoDB integration tests

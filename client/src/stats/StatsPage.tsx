@@ -41,7 +41,10 @@ export function StatsPage() {
       .then((s) => (setStats(s), setError(null)))
       .catch((e) => {
         setError(e.message === "not found" ? "Stats are switched off: set ADMIN_TOKEN on the server (16+ characters)." : e.message);
-        if (/token/i.test(e.message)) (saveToken(""), setToken(""));
+        if (/token/i.test(e.message)) {
+          saveToken("");
+          setToken("");
+        }
       })
       .finally(() => setLoading(false));
   }, [token, days]);

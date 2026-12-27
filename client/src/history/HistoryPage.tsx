@@ -105,7 +105,7 @@ function HistoryList() {
       if (filter !== "all" && filter !== "mine" && filter !== "unfinished" && synthesis?.overallVerdict !== filter) return false;
       return !q || `${idea.title} ${idea.description}`.toLowerCase().includes(q);
     });
-  }, [items, query, filter]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [items, query, filter]);
 
   if (error)
     return (
